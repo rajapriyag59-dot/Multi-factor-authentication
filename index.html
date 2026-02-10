@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-Factor Authentication</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 80px;
+            background-color: #f4f6f8;
+        }
+        .box {
+            background: white;
+            width: 300px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Multi-Factor Authentication System</h1>
+
+<!-- HOME -->
+<div class="box" id="home">
+    <button onclick="showRegister()">Register</button><br><br>
+    <button onclick="showLogin()">Login</button>
+</div>
+
+<!-- REGISTER -->
+<div class="box hidden" id="register">
+    <h3>Register</h3>
+    <input type="text" id="regUser" placeholder="Username"><br>
+    <input type="password" id="regPass" placeholder="Password"><br>
+    <button onclick="registerUser()">Register</button><br><br>
+    <button onclick="backHome()">Back</button>
+</div>
+
+<!-- LOGIN -->
+<div class="box hidden" id="login">
+    <h3>Login</h3>
+    <input type="text" id="logUser" placeholder="Username"><br>
+    <input type="password" id="logPass" placeholder="Password"><br>
+    <button onclick="loginUser()">Login</button><br><br>
+    <button onclick="backHome()">Back</button>
+</div>
+
+<!-- OTP -->
+<div class="box hidden" id="otpBox">
+    <h3>OTP Verification</h3>
+    <input type="text" id="otpInput" placeholder="Enter OTP"><br>
+    <button onclick="verifyOTP()">Verify</button>
+</div>
+
+<script>
+function showRegister() {
+    hideAll();
+    document.getElementById("register").style.display = "block";
+}
+
+function showLogin() {
+    hideAll();
+    document.getElementById("login").style.display = "block";
+}
+
+function backHome() {
+    hideAll();
+    document.getElementById("home").style.display = "block";
+}
+
+function hideAll() {
+    document.getElementById("home").style.display = "none";
+    document.getElementById("register").style.display = "none";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("otpBox").style.display = "none";
+}
+
+/* REGISTER USER */
+function registerUser() {
+    let user = document.getElementById("regUser").value;
+    let pass = document.getElementById("regPass").value;
+
+    if (user === "" || pass === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    localStorage.setItem("username", user);
+    localStorage.setItem("password", pass);
+
+    alert("Registration Successful");
+    backHome();
+}
+
+/* LOGIN STEP 1 */
+function loginUser() {
+    let user = document.getElementById("logUser").value;
+    let pass = document.getElementById("logPass").value;
+
+    if (user === localStorage.getItem("username") &&
+        pass === localStorage.getItem("password")) {
+
+        let otp = Math.floor(100000 + Math.random() * 900000);
+        localStorage.setItem("otp", otp);
+        localStorage.setItem("otpTime", Date.now());
+
+        alert("OTP Generated (Demo): " + otp);
+
+        hideAll();
+        document.getElementById("otpBox").style.display = "block";
+    } else {
+        alert("Invalid Username or Password");
+    }
+}
+
+/* LOGIN STEP 2 */
+function verifyOTP() {
+    let enteredOTP = document.getElementById("otpInput").value;
+    let realOTP = localStorage.getItem("otp");
+    let otpTime = localStorage.getItem("otpTime");
+
+    if (Date.now() - otpTime > 60000) {
+        alert("OTP Expired");
+        backHome();
+        return;
+    }
+
+    if (enteredOTP === realOTP) {
+        alert("Login Successful! MFA Verified ✅");
+        backHome();
+    } else {
+        alert("Invalid OTP");
+    }
+}
+</script>
+
+</body>
+</html>
